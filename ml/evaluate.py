@@ -11,8 +11,8 @@ import numpy as np
 import pandas as pd
 
 from data import ROOT, daily_usage
-from smartstock.catalog import PRODUCTS, SUPPLIER_BY_KEY
-from smartstock.forecast import Forecaster, demand_sigma, last_week, make_rows, next_delivery, order_quantity, weekday_mean
+from romaine.catalog import PRODUCTS, SUPPLIER_BY_KEY
+from romaine.forecast import Forecaster, demand_sigma, last_week, make_rows, next_delivery, order_quantity, weekday_mean
 
 warnings.filterwarnings("ignore")
 TEST_START, TEST_END = pd.Timestamp("2022-04-01"), pd.Timestamp("2022-09-30")

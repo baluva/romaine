@@ -56,7 +56,7 @@ export async function get<T>(path: string): Promise<T> {
 
 export async function send<T>(method: 'POST' | 'PUT', path: string, body?: unknown): Promise<T> {
   if (DEMO) throw new Error("C'est une démo en lecture seule : rien n'est enregistré.")
-  const key = localStorage.getItem('smartstock-key')
+  const key = localStorage.getItem('romaine-key')
   const r = await fetch(`/api/${path}`, {
     method, body: body ? JSON.stringify(body) : undefined,
     headers: { 'Content-Type': 'application/json', ...(key ? { 'X-API-Key': key } : {}) },

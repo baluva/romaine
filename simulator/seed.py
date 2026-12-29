@@ -2,7 +2,7 @@
 
     python simulator/seed.py --start 2022-04-25 --until 2022-07-07T10:40
 Le rejeu passe par le même code d'ingestion que le MQTT. Chaque jour de commande,
-les quantités proposées par SmartStock sont commandées telles quelles.
+les quantités proposées par Romaine sont commandées telles quelles.
 """
 import argparse
 import sys
@@ -17,11 +17,11 @@ from sqlalchemy import insert, select  # noqa: E402
 
 from data import daily_usage  # noqa: E402
 from kitchen import Kitchen  # noqa: E402
-from smartstock import planning  # noqa: E402
-from smartstock.catalog import PRODUCTS, SUPPLIERS  # noqa: E402
-from smartstock.db import Alert, Base, Closure, DailyUsage, Lot, Order, Product, Reading, Session, Supplier, engine  # noqa: E402
-from smartstock.ingest import Ingestor, set_clock  # noqa: E402
-from smartstock.stock import lots_of  # noqa: E402
+from romaine import planning  # noqa: E402
+from romaine.catalog import PRODUCTS, SUPPLIERS  # noqa: E402
+from romaine.db import Alert, Base, Closure, DailyUsage, Lot, Order, Product, Reading, Session, Supplier, engine  # noqa: E402
+from romaine.ingest import Ingestor, set_clock  # noqa: E402
+from romaine.stock import lots_of  # noqa: E402
 
 warnings.filterwarnings("ignore")
 

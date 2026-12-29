@@ -5,7 +5,7 @@ from datetime import date, datetime
 from sqlalchemy import Date, DateTime, Float, ForeignKey, Index, Integer, String, UniqueConstraint, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg://smartstock:smartstock@127.0.0.1:5433/smartstock")
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg://romaine:romaine@127.0.0.1:5433/romaine")
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 Session = sessionmaker(engine, expire_on_commit=False)
 

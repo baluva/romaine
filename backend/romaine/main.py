@@ -19,7 +19,7 @@ from .ingest import clock, start_mqtt
 from .stock import lots_of, scan
 
 ROOT = Path(__file__).resolve().parents[2]
-log = logging.getLogger("smartstock")
+log = logging.getLogger("romaine")
 logging.basicConfig(level=logging.INFO)
 
 
@@ -58,7 +58,7 @@ def write_access(x_api_key: str | None = Header(None)):
         raise HTTPException(401, "Clé d'accès manquante ou incorrecte.")
 
 
-app = FastAPI(title="SmartStock", lifespan=lifespan)
+app = FastAPI(title="Romaine", lifespan=lifespan)
 WRITE = [Depends(write_access)]
 
 

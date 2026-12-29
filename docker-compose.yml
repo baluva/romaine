@@ -4,21 +4,21 @@ services:
   db:
     image: postgres:15-alpine
     environment:
-      POSTGRES_USER: smartstock
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-smartstock}
-      POSTGRES_DB: smartstock
+      POSTGRES_USER: romaine
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-romaine}
+      POSTGRES_DB: romaine
     ports: ["127.0.0.1:5433:5432"]
     volumes: ["pgdata:/var/lib/postgresql/data"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U smartstock"]
+      test: ["CMD-SHELL", "pg_isready -U romaine"]
       interval: 3s
       retries: 20
   mqtt:
     image: eclipse-mosquitto:2
     ports: ["127.0.0.1:1884:1883"]
     environment:
-      MQTT_USER: ${MQTT_USER:-smartstock}
-      MQTT_PASSWORD: ${MQTT_PASSWORD:-smartstock}
+      MQTT_USER: ${MQTT_USER:-romaine}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-romaine}
     # le mot de passe est haché au démarrage : aucun compte anonyme
     command: >
       sh -c "mosquitto_passwd -b -c /tmp/pw $$MQTT_USER $$MQTT_PASSWORD && chown mosquitto /tmp/pw && chmod 600 /tmp/pw

@@ -20,8 +20,8 @@ from sqlalchemy import select  # noqa: E402
 from data import daily_usage  # noqa: E402
 from kitchen import AMBIENT, Kitchen  # noqa: E402
 from seed import day_context  # noqa: E402
-from smartstock.db import Product, Session  # noqa: E402
-from smartstock.ingest import clock  # noqa: E402
+from romaine.db import Product, Session  # noqa: E402
+from romaine.ingest import clock  # noqa: E402
 
 
 def main():

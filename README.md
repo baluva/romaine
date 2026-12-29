@@ -1,17 +1,21 @@
-# SmartStock
+# Romaine
 
 **Une réserve qui se compte toute seule et prépare les commandes.**
 
-[Voir la démo](https://baluva.github.io/smartstock/) (une matinée enregistrée, rejouée en boucle)
+[Voir la démo](https://baluva.github.io/romaine/) (une matinée enregistrée, rejouée en boucle)
 
 ![La cuisine](docs/screenshots/01_cuisine.png)
+
+Le nom vient de la balance romaine, celle des marchés, avec son fléau gradué et son poids qui coulisse. L'écran
+principal en reprend le principe : un fléau par produit, gradué en jours, et le poids s'arrête au jour où le
+produit manquera.
 
 ## L'histoire
 
 Dans une cuisine, le stock est souvent un cahier. On compte à la main, le soir, quand on est fatigué.
 On découvre qu'il manque du beurre le samedi matin, et on jette le lait commandé « au cas où ».
 
-SmartStock part d'une idée simple : **personne n'a à saisir une quantité**. Chaque bac est posé sur une
+Romaine part d'une idée simple : **personne n'a à saisir une quantité**. Chaque bac est posé sur une
 balance. Se servir, c'est déjà enregistrer la sortie. Un scan dit ce qui arrive ou ce qu'on jette, la
 balance dit combien. À partir de là, le logiciel sait ce qui reste, prévoit ce qui va partir et prépare
 le bon de commande. Une sonde par zone surveille le froid.
@@ -23,7 +27,7 @@ la même demi-année avec les mêmes fournisseurs :
 
 | Façon de commander | Ruptures (jours × produits) | Jeté | Stock moyen |
 |---|---:|---:|---:|
-| **SmartStock** | **46** | **184 €** | **727 €** |
+| **Romaine** | **46** | **184 €** | **727 €** |
 | Seuil fixe serré (× 1,25) | 94 | 396 € | 907 € |
 | Seuil fixe moyen (× 1,5) | 84 | 865 € | 1 159 € |
 | Seuil fixe large (× 2) | 74 | 2 132 € | 1 676 € |
@@ -77,12 +81,12 @@ python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
 (cd web && npm ci && npm run build)
 python simulator/seed.py                               # rejoue dix semaines de capteurs (deux à dix minutes)
 
-export MQTT_USER=smartstock MQTT_PASSWORD=smartstock
-cd backend && uvicorn smartstock.main:app --port 8010  # http://127.0.0.1:8010
+export MQTT_USER=romaine MQTT_PASSWORD=romaine
+cd backend && uvicorn romaine.main:app --port 8010  # http://127.0.0.1:8010
 python simulator/live.py --incident                    # dans un autre terminal : la suite de la journée
 ```
 
-Tests : `pytest` (PostgreSQL requis, base `smartstock_test`). Évaluation : `python ml/evaluate.py`.
+Tests : `pytest` (PostgreSQL requis, base `romaine_test`). Évaluation : `python ml/evaluate.py`.
 
 ## Brancher un vrai ESP32
 

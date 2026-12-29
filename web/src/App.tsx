@@ -26,11 +26,11 @@ export default function App() {
   return (
     <>
       <header className="top">
-        <a className="brand" href="#cuisine">SmartStock</a>
+        <a className="brand" href="#cuisine"><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M2 13h56v4H2zM13 2h4v12h-4z" /><path d="M14 17h2v7h-2zM5 24h20c0 7-4 11-10 11S5 31 5 24z" /><path className="w" d="M44 9a4 4 0 0 1 4 4v7c3 2 4 4 4 7 0 5-3 8-8 8s-8-3-8-8c0-3 1-5 4-7v-7a4 4 0 0 1 4-4z" /></svg>Romaine</a>
         <nav aria-label="Pages">{TABS.map(([k, label]) => <a key={k} href={`#${k}`} aria-current={tab === k ? 'page' : undefined}>{label}{k === 'alertes' && live > 0 && <b className="count">{live}</b>}</a>)}</nav>
         {data && <time dateTime={data.clock}>{shortDay(data.clock)} {day(data.clock).toLocaleDateString('fr-FR', { month: 'long' })}, <b>{hour(data.clock)}</b></time>}
       </header>
-      {DEMO && <p className="demo">Démo : une matinée de juillet 2022 rejouée en boucle. Les ventes sont réelles, les capteurs sont simulés. <a href="https://github.com/baluva/smartstock">Voir le code</a></p>}
+      {DEMO && <p className="demo">Démo : une matinée de juillet 2022 rejouée en boucle. Les ventes sont réelles, les capteurs sont simulés. <a href="https://github.com/baluva/romaine">Voir le code</a></p>}
       <main>
         {error && !data && <p className="notice">Impossible de joindre le serveur. Vérifiez que l'API tourne sur le port 8010, la page se mettra à jour toute seule.</p>}
         {data && data.products.length === 0 && <p className="notice">Aucun produit pour l'instant. Lancez <code>python simulator/seed.py</code> pour remplir la cuisine pilote.</p>}
@@ -56,10 +56,14 @@ function state(p: Product, o: Overview): State {
   return p.suggested_kg > 0 && p.can_order_today ? 'low' : 'ok'
 }
 
+const DAYS = 15   // aujourd'hui et les 14 jours que couvre la prévision
+const at = (d: number) => `${((Math.max(0, d) + 0.5) / DAYS) * 100}%`
+
 function Kitchen({ o, onOpen }: { o: Overview; onOpen: (k: string) => void }) {
   const toOrder = o.products.filter((p) => p.can_order_today && p.suggested_kg > 0)
   const out = o.products.filter((p) => state(p, o) === 'out')
   const urgent = o.alerts.filter((a) => a.code === 'temp' || a.code === 'expiry')
+  const days = Array.from({ length: DAYS }, (_, i) => { const d = day(o.clock.slice(0, 10)); d.setDate(d.getDate() + i); return d })
   return (
     <>
       <section className="brief">
@@ -67,22 +71,26 @@ function Kitchen({ o, onOpen }: { o: Overview; onOpen: (k: string) => void }) {
         <p>{toOrder.length ? <>{toOrder.length === 1 ? 'Une commande est prête' : `${toOrder.length} produits sont à commander aujourd'hui`} : {toOrder.map((p) => inText(p.name)).join(', ')}. <a href="#commandes">Vérifier et commander</a></> : "Aucune commande à passer aujourd'hui."}</p>
         {urgent.length > 0 && <ul className="urgent">{urgent.map((a) => <li key={a.id} className={a.severity}><Mark s={a.severity} />{a.message}</li>)}</ul>}
       </section>
-      {o.zones.map((z) => <Shelf key={z.key} z={z} o={o} onOpen={onOpen} />)}
-      <p className="legend"><span><i className="lg need" />besoin jusqu'à la livraison suivante</span><span><i className="lg low" />à commander aujourd'hui</span><span><i className="lg out" />rupture prévue</span><span>Étiquettes : couleur du jour de la date limite</span></p>
+      <div className="days" aria-hidden="true">
+        <p>Le poids s'arrête au jour où le produit manquera</p>
+        <div>{days.map((d, i) => <span key={i} className={d.getDay() === 0 ? 'sun' : ''}>{i === 0 ? 'auj.' : <><i>{d.toLocaleDateString('fr-FR', { weekday: 'short' }).slice(0, 1)}</i>{d.getDate()}</>}</span>)}</div>
+      </div>
+      {o.zones.map((z) => <ZoneBlock key={z.key} z={z} o={o} onOpen={onOpen} />)}
+      <p className="legend"><span><i className="lg goal" />livraison suivante, à atteindre avec un peu de marge</span><span><i className="lg low" />à commander aujourd'hui</span><span><i className="lg out" />manquera avant la livraison</span><span>Étiquettes : date limite du premier lot, couleur du jour</span></p>
     </>
   )
 }
 
-function Shelf({ z, o, onOpen }: { z: Zone; o: Overview; onOpen: (k: string) => void }) {
+function ZoneBlock({ z, o, onOpen }: { z: Zone; o: Overview; onOpen: (k: string) => void }) {
   const hot = z.temp !== null && z.temp > z.max
   return (
-    <section className="shelf">
-      <div className="zone">
+    <section className="zone">
+      <header>
         <h2>{z.name}</h2>
-        <p className={hot ? 'temp hot' : 'temp'}>{z.temp === null ? 'pas de mesure' : deg(z.temp)}{hot && <small>au-dessus du maximum</small>}</p>
+        <p className={hot ? 'temp hot' : 'temp'}>{z.temp === null ? 'pas de mesure' : deg(z.temp)}{hot && <small> au-dessus du maximum</small>}</p>
         <TempLine zone={z} />
-      </div>
-      <div className="bins">{o.products.filter((p) => p.zone === z.key).map((p) => <Bin key={p.key} p={p} s={state(p, o)} clock={o.clock} onOpen={onOpen} />)}</div>
+      </header>
+      {o.products.filter((p) => p.zone === z.key).map((p) => <Beam key={p.key} p={p} s={state(p, o)} clock={o.clock} onOpen={onOpen} />)}
     </section>
   )
 }
@@ -93,21 +101,22 @@ function DayLabel({ date, from }: { date: string; from: string }) {
   return <span className={`daylabel d${d}`}><b>{WEEKDAYS[d].slice(0, 3)}</b>{far ? day(date).toLocaleDateString('fr-FR', { month: '2-digit', year: 'numeric' }) : dayMonth(date)}</span>
 }
 
-function Bin({ p, s, clock, onOpen }: { p: Product; s: State; clock: string; onOpen: (k: string) => void }) {
-  // échelle : le bac plein représente le plus grand de (stock, besoin), pour que toutes les hauteurs se comparent au besoin
-  const full = Math.max(p.net_kg, p.need_kg + p.safety_kg, 0.01) * 1.12
-  const last = p.runs_out ? daysBetween(clock, p.runs_out) : null
+/** Un produit : le fléau gradué en jours, et le poids posé au jour de la rupture. */
+function Beam({ p, s, clock, onOpen }: { p: Product; s: State; clock: string; onOpen: (k: string) => void }) {
+  const last = p.runs_out ? Math.min(daysBetween(clock, p.runs_out), DAYS - 1) : null
+  const goal = daysBetween(clock, p.covers_until)
+  const x = last === null ? '100%' : at(last)
   return (
-    <button className={`bin ${s}`} onClick={() => onOpen(p.key)}>
-      <span className="pan" aria-hidden="true">
-        <span className="fill" style={{ height: `${(p.net_kg / full) * 100}%` }} />
-        <span className="need" style={{ bottom: `${(p.need_kg / full) * 100}%` }} />
-        {p.lots[0] && <DayLabel date={p.lots[0].expires_on} from={clock} />}
+    <button className={`beam ${s}`} onClick={() => onOpen(p.key)}>
+      <span className="beam-name">{p.name}</span>
+      {p.lots[0] ? <DayLabel date={p.lots[0].expires_on} from={clock} /> : <span className="beam-empty">vide</span>}
+      <span className="arm" aria-hidden="true">
+        <span className="held" style={{ width: x }} />
+        {goal < DAYS && <span className="goal" style={{ left: at(goal) }} />}
+        <svg className="weight" style={{ left: x }} viewBox="0 0 24 34"><path d="M12 1a5 5 0 0 1 2 9.600V13h1c4 2 7 6 7 11 0 6-4 9-10 9S2 30 2 24c0-5 3-9 7-11h1v-2.400A5 5 0 0 1 12 1zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" fillRule="evenodd" /></svg>
       </span>
-      <span className="rail" aria-hidden="true" />
-      <span className="bin-name">{p.name}</span>
-      <span className="bin-kg">{kg(p.net_kg)}</span>
-      <span className="bin-note">{s === 'out' ? <><Mark s="critical" />{last === 0 ? "manque aujourd'hui" : `manque ${shortDay(p.runs_out!)}`}</> : s === 'low' ? <><Mark s="warning" />commander {kg(p.suggested_kg)}</> : last === null ? 'plus de 14 jours' : `jusqu'à ${shortDay(p.runs_out!)}`}</span>
+      <span className="beam-kg">{kg(p.net_kg)}</span>
+      <span className="beam-note">{s === 'out' ? <><Mark s="critical" />{last === 0 ? "manque aujourd'hui" : `manque ${shortDay(p.runs_out!)}`}</> : s === 'low' ? <><Mark s="warning" />commander {kg(p.suggested_kg)}</> : p.on_order_kg > 0 && p.on_order_due ? `${kg(p.on_order_kg)} livrés ${shortDay(p.on_order_due)}` : last === null ? 'plus de 14 jours' : `jusqu'à ${shortDay(p.runs_out!)}`}</span>
     </button>
   )
 }
@@ -274,14 +283,14 @@ function SupplierForm({ s, onSaved }: { s: Supplier; onSaved: () => void }) {
 function Reliability() {
   const { data: e } = useData<Evaluation>('evaluation')
   if (!e) return null
-  const rows: [string, string][] = [['prevision', 'SmartStock'], ['seuil x1.25', 'Seuil fixe serré'], ['seuil x1.5', 'Seuil fixe moyen'], ['seuil x2.0', 'Seuil fixe large']]
+  const rows: [string, string][] = [['prevision', 'Romaine'], ['seuil x1.25', 'Seuil fixe serré'], ['seuil x1.5', 'Seuil fixe moyen'], ['seuil x2.0', 'Seuil fixe large']]
   return (
     <div className="prose">
       <h1>Peut-on faire confiance aux quantités proposées ?</h1>
       <p>Le modèle a été testé sur six mois de ventes qu'il n'avait jamais vus, d'avril à septembre 2022. Chaque prévision ne connaît que les jours précédents.</p>
       <h2>Erreur moyenne, de un à sept jours à l'avance</h2>
       <ErrorChart e={e} />
-      <p>Sur la période, SmartStock se trompe de {pct(e.wape['LightGBM'])} par produit et par jour, contre {pct(e.wape['Moyenne des 4 mêmes jours'])} pour la moyenne des quatre mêmes jours. En avril et en mai, la moyenne simple fait mieux. L'explication la plus probable : le modèle n'avait encore vu qu'un seul printemps.</p>
+      <p>Sur la période, Romaine se trompe de {pct(e.wape['LightGBM'])} par produit et par jour, contre {pct(e.wape['Moyenne des 4 mêmes jours'])} pour la moyenne des quatre mêmes jours. En avril et en mai, la moyenne simple fait mieux. L'explication la plus probable : le modèle n'avait encore vu qu'un seul printemps.</p>
       <h2>Ce que ça change dans la réserve</h2>
       <p>La même demi-année rejouée avec les mêmes fournisseurs. Un seuil fixe consiste à recommander dès que le bac passe sous un niveau choisi à l'avance.</p>
       <table className="wide"><thead><tr><th>Façon de commander</th><th className="n">Ruptures (jours × produits)</th><th className="n">Jeté</th><th className="n">Stock moyen</th></tr></thead>

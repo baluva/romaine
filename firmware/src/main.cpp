@@ -1,4 +1,4 @@
-// SmartStock : balance, sonde de température et lecteur RFID vers MQTT.
+// Romaine : balance, sonde de température et lecteur RFID vers MQTT.
 // Chaque mesure est horodatée puis mise en file ; elle n'en sort qu'une fois envoyée.
 // Une coupure de Wi-Fi retarde donc les mesures sans les perdre (dans la limite de BUFFER_SIZE).
 #include <Arduino.h>
@@ -49,7 +49,7 @@ static void isoTime(time_t t, char *out, size_t n) {
 static bool send(const Sample &s) {
   char topic[80], body[160], ts[24];
   isoTime(s.ts, ts, sizeof ts);
-  snprintf(topic, sizeof topic, "smartstock/%s/%s/%s", SITE, s.kind == WEIGHT ? "weight" : "temp", s.kind == WEIGHT ? PRODUCT : ZONE);
+  snprintf(topic, sizeof topic, "romaine/%s/%s/%s", SITE, s.kind == WEIGHT ? "weight" : "temp", s.kind == WEIGHT ? PRODUCT : ZONE);
   snprintf(body, sizeof body, "{\"device\":\"%s\",\"boot\":%lu,\"seq\":%lu,\"ts\":\"%s\",\"value\":%.3f}",
            DEVICE, (unsigned long)boot_, (unsigned long)s.seq, ts, s.value);
   return mqtt.publish(topic, body);
@@ -86,7 +86,7 @@ static void pollRfid() {
   rfid.PICC_HaltA();
   char body[200], ts[24], topic[60];
   isoTime(time(nullptr), ts, sizeof ts);
-  snprintf(topic, sizeof topic, "smartstock/%s/scan", SITE);
+  snprintf(topic, sizeof topic, "romaine/%s/scan", SITE);
   snprintf(body, sizeof body, "{\"device\":\"%s-rfid\",\"ts\":\"%s\",\"code\":\"%s\",\"mode\":\"%s\"}", DEVICE, ts, code,
            digitalRead(MODE_PIN) == LOW ? "discard" : "receive");
   if (!mqtt.publish(topic, body)) Serial.println("scan non envoyé, à refaire");

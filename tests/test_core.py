@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from smartstock.forecast import make_rows, next_delivery, order_quantity
-from smartstock.weighing import ScaleTracker
+from romaine.forecast import make_rows, next_delivery, order_quantity
+from romaine.weighing import ScaleTracker
 
 
 def feed(t, values):
@@ -62,8 +62,8 @@ T0 = datetime(2022, 7, 7, 8, 0)
 
 @pytest.fixture
 def kitchen():
-    from smartstock.db import Base, Lot, Product, Session, Supplier, engine
-    from smartstock.ingest import Ingestor
+    from romaine.db import Base, Lot, Product, Session, Supplier, engine
+    from romaine.ingest import Ingestor
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     with Session() as s:
@@ -86,7 +86,7 @@ class Clock:
     def send(self, s, ing, topic, minutes=1, seq=None, **body):
         self.t += timedelta(minutes=minutes)
         self.seq += 1
-        ing.handle(s, f"smartstock/x/{topic}", {"device": topic, "boot": 1, "seq": seq or self.seq, "ts": self.t.isoformat(), **body})
+        ing.handle(s, f"romaine/x/{topic}", {"device": topic, "boot": 1, "seq": seq or self.seq, "ts": self.t.isoformat(), **body})
 
     def weigh(self, s, ing, gross):
         for _ in range(3):
@@ -94,7 +94,7 @@ class Clock:
 
 
 def remaining(s):
-    from smartstock.db import Lot
+    from romaine.db import Lot
     from sqlalchemy import select
     return {l.expires_on.day: round(l.remaining_kg, 2) for l in s.scalars(select(Lot).order_by(Lot.expires_on))}
 
@@ -106,7 +106,7 @@ def test_oldest_lot_is_used_first(kitchen):
 
 
 def test_duplicate_message_is_stored_once(kitchen):
-    from smartstock.db import Reading
+    from romaine.db import Reading
     from sqlalchemy import func, select
     s, ing, c = kitchen
     for _ in range(4):
@@ -116,8 +116,8 @@ def test_duplicate_message_is_stored_once(kitchen):
 
 
 def test_scan_then_weight_receives_the_order_and_flags_what_is_missing(kitchen):
-    from smartstock.db import Alert, Product, Supplier
-    from smartstock.planning import place_order
+    from romaine.db import Alert, Product, Supplier
+    from romaine.planning import place_order
     from sqlalchemy import select
     s, ing, c = kitchen
     order = place_order(s, s.get(Supplier, "c"), {"lait": 24}, T0)
@@ -129,7 +129,7 @@ def test_scan_then_weight_receives_the_order_and_flags_what_is_missing(kitchen):
 
 
 def test_unscanned_delivery_raises_an_alert_but_putting_back_does_not(kitchen):
-    from smartstock.db import Alert, Movement
+    from romaine.db import Alert, Movement
     from sqlalchemy import select
     s, ing, c = kitchen
     c.weigh(s, ing, 17)
@@ -140,7 +140,7 @@ def test_unscanned_delivery_raises_an_alert_but_putting_back_does_not(kitchen):
 
 
 def test_open_door_is_tolerated_but_a_warm_room_is_not(kitchen):
-    from smartstock.db import Alert
+    from romaine.db import Alert
     from sqlalchemy import select
     s, ing, c = kitchen
     alerts = lambda: [(a.severity, a.closed_at is None) for a in s.scalars(select(Alert))]

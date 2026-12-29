@@ -59,9 +59,9 @@ export function UsageChart({ d }: { d: Detail }) {
 }
 
 const SERIES = [
-  { id: 'lgbm', name: 'SmartStock', color: '#1D5C9E' },
-  { id: 'mean4', name: 'Moyenne des 4 mêmes jours', color: '#C8701A' },
-  { id: 'last', name: 'Même jour la semaine passée', color: '#00967F' },
+  { id: 'lgbm', name: 'Romaine', color: '#2F7A45' },
+  { id: 'mean4', name: 'Moyenne des 4 mêmes jours', color: '#7A4FC0' },
+  { id: 'last', name: 'Même jour la semaine passée', color: '#D08A1C' },
 ] as const
 
 export function ErrorChart({ e }: { e: Evaluation }) {
@@ -81,6 +81,10 @@ export function ErrorChart({ e }: { e: Evaluation }) {
         </g>)}
         {months.map((m, i) => <g key={m}><text x={x(i)} y={H + 20} textAnchor="middle" className="tick">{name(m)}</text><rect x={x(i) - 50} y="0" width="100" height={H} fill="transparent" onPointerEnter={() => setAt(i)} /></g>)}
       </svg>
+      <details><summary>Voir les chiffres</summary>
+        <table><thead><tr><th>Mois</th>{SERIES.map((q) => <th key={q.id} className="n">{q.name}</th>)}</tr></thead>
+          <tbody>{months.map((m) => <tr key={m}><td>{name(m)}</td>{SERIES.map((q) => <td key={q.id} className="n">{pct(e.wape_month[q.id][m])}</td>)}</tr>)}</tbody></table>
+      </details>
     </figure>
   )
 }

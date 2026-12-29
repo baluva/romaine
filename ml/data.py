@@ -9,7 +9,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-from smartstock.catalog import PRODUCTS, RECIPES  # noqa: E402
+from romaine.catalog import PRODUCTS, RECIPES  # noqa: E402
 
 RAW = ROOT / "data" / "raw" / "Bakery sales.csv"
 URL = "https://www.kaggle.com/api/v1/datasets/download/matthieugimbert/french-bakery-daily-sales"

@@ -12,7 +12,7 @@ from .db import Product, Reading, Session, Setting
 from .stock import apply_delta, close_alert, open_alert, scan
 from .weighing import ScaleTracker
 
-log = logging.getLogger("smartstock.ingest")
+log = logging.getLogger("romaine.ingest")
 LOCAL = ZoneInfo("Europe/Paris")  # les capteurs envoient de l'UTC, la cuisine raisonne en heure locale
 SUSTAINED = timedelta(minutes=15)
 
@@ -74,7 +74,7 @@ class Ingestor:
                        f"{limits['name']} à {value} °C depuis {minutes} min (maximum {limits['max']:g} °C).", ts)
 
     def handle(self, s, topic: str, msg: dict):
-        """Topics : smartstock/<site>/weight/<produit>, /temp/<zone>, /scan"""
+        """Topics : romaine/<site>/weight/<produit>, /temp/<zone>, /scan"""
         parts = topic.split("/")
         ts = datetime.fromisoformat(msg["ts"].replace("Z", "+00:00"))
         if ts.tzinfo:
@@ -107,10 +107,10 @@ def clock(s) -> datetime:
 def start_mqtt(host: str, port: int, user: str | None, password: str | None):
     import paho.mqtt.client as mqtt
     ingestor = Ingestor()
-    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="smartstock-api", clean_session=False)
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="romaine-api", clean_session=False)
     if user:
         client.username_pw_set(user, password)
-    client.on_connect = lambda c, *_: c.subscribe("smartstock/+/#", qos=1)
+    client.on_connect = lambda c, *_: c.subscribe("romaine/+/#", qos=1)
 
     def on_message(_c, _u, m):
         try:

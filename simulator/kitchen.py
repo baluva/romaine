@@ -8,7 +8,7 @@ from datetime import date, datetime, time, timedelta
 
 import pandas as pd
 
-from smartstock.catalog import PRODUCTS, PRODUCT_BY_KEY, ZONES
+from romaine.catalog import PRODUCTS, PRODUCT_BY_KEY, ZONES
 
 SITE = "pilote"
 AMBIENT = {"froid": 2.6, "gel": -20.5, "sec": 19.0}
@@ -63,7 +63,7 @@ class Kitchen:
             _, what, key, x = self.plan.pop(0)
             if what.startswith("scan"):
                 mode = what.split("_")[1]
-                out.append((f"smartstock/{SITE}/scan", self.message("scanner-1", now, mode=mode, code=PRODUCT_BY_KEY[key].barcode)))
+                out.append((f"romaine/{SITE}/scan", self.message("scanner-1", now, mode=mode, code=PRODUCT_BY_KEY[key].barcode)))
             elif what == "add":
                 self.net[key] = self.net.get(key, 0) + x
             elif what == "take":
@@ -76,9 +76,9 @@ class Kitchen:
             gross = self.net.get(p.key, 0) + self.tare[p.key] + self.rng.gauss(0, 0.0003 * p.bin_kg)
             if self.lifted.get(p.key, now) > now:
                 gross = self.rng.gauss(0, 0.0003 * p.bin_kg)
-            out.append((f"smartstock/{SITE}/weight/{p.key}", self.message(f"scale-{p.key}", now, value=round(gross, 3))))
+            out.append((f"romaine/{SITE}/weight/{p.key}", self.message(f"scale-{p.key}", now, value=round(gross, 3))))
         for zone in ZONES:
             target = AMBIENT[zone] + (5 if self.door.get(zone, now) > now else 0)
             self.temp[zone] += (target - self.temp[zone]) * min(0.05 * step_min, 0.5) + self.rng.gauss(0, 0.06)
-            out.append((f"smartstock/{SITE}/temp/{zone}", self.message(f"probe-{zone}", now, value=round(self.temp[zone], 2))))
+            out.append((f"romaine/{SITE}/temp/{zone}", self.message(f"probe-{zone}", now, value=round(self.temp[zone], 2))))
         return out
