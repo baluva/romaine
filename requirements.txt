@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+sqlalchemy>=2
+psycopg[binary]
+paho-mqtt>=2
+pandas
+lightgbm
+scikit-learn
+tzdata
+pytest
+httpx
